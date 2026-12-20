@@ -6,7 +6,7 @@
 
 ## 源码
 
-- 固件基线：[OpenWRT-fanboy/OpenW1700k](https://github.com/OpenWRT-fanboy/OpenW1700k)，锁定 commit `4e8f96b7d78e55e88d2156b33775bed89fce23cd`（见 `user/ubi2/settings.ini`）
+- 固件基线：[OpenWRT-fanboy/OpenW1700k](https://github.com/OpenWRT-fanboy/OpenW1700k)，跟踪 `ubi2` 分支最新提交，每次构建拉取（见 `user/ubi2/settings.ini`）
 - 构建框架：[w1700k/builds](https://github.com/w1700k/builds) fastbuild（Docker 基础镜像 + 三级缓存）
 - 定制参考：[ymxs/w1700k-openwrt](https://github.com/ymxs/w1700k-openwrt)（补丁、翻译、custom.sh、CI 流程）
 
