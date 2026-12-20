@@ -35,7 +35,20 @@ jobs:
         mkdir -p openwrt_bin ghcache stcache dlcache
         if [ -z "$(ls -A ghcache 2>&-)" ] || [ -z "$(ls -A stcache 2>&-)" ]; then
           I=ghcr.io/w1700k/fastbuild_base:base-bldcache-${{ matrix.target }}
-          docker pull $I 2>&- && { docker create --name CA $I >/dev/null; for d in ghcache stcache dlcache; do docker cp CA:/$d/. $d; done; }
+          # docker cp aborts on the image's relative symlinks (e.g.
+          # stcache/host/bin/rust-cc-wrapper -> ../../../scripts/rust-cc-wrapper.sh),
+          # which every cold-cache run hits. Stream each cache dir through tar
+          # instead: tar stores symlinks verbatim and never resolves them.
+          # Seed failures are warnings, not fatal: a cold build still works
+          # (the base-builder image ships a pre-seeded tree), just slower.
+          if docker pull "$I"; then
+            for d in ghcache stcache dlcache; do
+              (set -o pipefail; docker run --rm --entrypoint tar "$I" -C / -cf - "$d" 2>/dev/null | tar -xf - -C "$PWD") \
+                || echo "::warning::seeding $d from $I failed; continuing with partial caches"
+            done
+          else
+            echo "::warning::docker pull $I failed; continuing without seed caches"
+          fi
         fi
 
     - name: Initialize environment
