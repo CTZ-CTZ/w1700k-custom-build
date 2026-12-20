@@ -103,66 +103,15 @@ patch -d package/luci-app-airoha-flowsense -p1 --ignore-whitespace < $DK_PROFILE
 
 
 # -------------------------------------------------
-# Install latest Aurora LuCI theme
+# LuCI theme: Argon
+#
+# The default theme (luci-theme-argon + luci-app-argon-config) is provided by
+# the openwrt-third feed declared in user/default/feeds.conf, so there is
+# nothing to clone here. Selection happens in the "Enable Argon" section near
+# the end of this script; the first-boot default in
+# files/etc/uci-defaults/99-w1700k-defaults points luci.main.mediaurlbase at
+# /luci-static/argon.
 # -------------------------------------------------
-
-echo "Installing latest Aurora LuCI theme..."
-
-rm -rf package/luci-theme-aurora
-
-if ! git clone \
-    --depth=1 \
-    https://github.com/eamonxg/luci-theme-aurora.git \
-    package/luci-theme-aurora
-then
-    echo "ERROR: Failed to download Aurora theme!"
-    exit 1
-fi
-
-if [ ! -f package/luci-theme-aurora/Makefile ]; then
-    echo "ERROR: Aurora theme was downloaded, but Makefile is missing!"
-    exit 1
-fi
-
-echo "Aurora theme installed successfully."
-
-
-# -------------------------------------------------
-# Install Aurora theme configuration app
-# -------------------------------------------------
-
-echo "Installing Aurora theme configuration app..."
-
-rm -rf package/luci-app-aurora-config
-
-if ! git clone \
-    --depth=1 \
-    https://github.com/eamonxg/luci-app-aurora-config.git \
-    package/luci-app-aurora-config
-then
-    echo "ERROR: Failed to download Aurora theme configuration app!"
-    exit 1
-fi
-
-if [ ! -f package/luci-app-aurora-config/Makefile ]; then
-    echo "ERROR: Aurora theme configuration app was downloaded, but Makefile is missing!"
-    exit 1
-fi
-
-echo "Aurora theme configuration app installed successfully."
-
-# 修改 Aurora 菜单式样（默认侧边栏 + 小圆角）
-TPL_DIR="package/luci-app-aurora-config/root/usr/share/aurora/"
-if ls "$TPL_DIR"/*.template >/dev/null 2>&1; then
-    sed -i "s/nav_type '.*'/nav_type 'sidebar'/g; s/struct_radius_base '.*'/struct_radius_base '0.125rem'/g" "$TPL_DIR"/*.template
-    if grep -q "nav_type 'sidebar'" "$TPL_DIR"/*.template; then
-        echo "theme-aurora nav preset applied!"
-    else
-        echo "theme-aurora nav preset failed; continuing!"
-    fi
-else
-    echo "theme-aurora nav preset skipped (no templates); continuing!"
-fi
 
 
 # -------------------------------------------------
@@ -324,7 +273,7 @@ fi
 # 注意：iStore 官方推荐用 feeds 方式接入（改 feeds.conf.default 后
 # feeds update/install），但本项目 CI 在跑 custom.sh 之前就已经执行完
 # feeds update -a 与 feeds install -a，此时再加 feed 不会生效。
-# 因此这里沿用项目既有的 package/ 克隆方式（与 Aurora 主题一致）。
+# 因此这里沿用项目既有的 package/ 克隆方式。
 # iStore 的 Makefile 通过 include $(TOPDIR)/feeds/luci/luci.mk 引用 LuCI，
 # 该文件在 feeds install -a 之后已存在，故克隆到 package/ 下可正常编译。
 #
@@ -386,9 +335,10 @@ rm -f tmp/.packageinfo 2>/dev/null || true
 #   package/diy/dkml        - dynamic kernel module loader/unloader
 #   package/diy/luci-app-ota- LuCI OTA firmware flashing app
 #
-# The core iStoreOS files package and the Argon theme are NOT used here: they
-# belong to the jjm2473 iStoreOS feed ecosystem, which this build does not
-# use. Aurora (cloned above) is the default theme.
+# The core iStoreOS files package is NOT used here: it belongs to the wider
+# jjm2473 iStoreOS feed ecosystem (packages/luci forks), which this build does
+# not use. The Argon theme instead comes from the jjm2473/openwrt-third feed
+# (user/default/feeds.conf) and is the default theme of this build.
 # -------------------------------------------------
 
 echo "Installing iStoreOS packages..."
@@ -437,16 +387,16 @@ grep -qxF 'CONFIG_LUCI_LANG_zh_Hans=y' .config || \
 
 
 # -------------------------------------------------
-# Enable Aurora
+# Enable Argon
 # -------------------------------------------------
 
-echo "Enabling Aurora theme..."
+echo "Enabling Argon theme..."
 
-grep -qxF 'CONFIG_PACKAGE_luci-theme-aurora=y' .config || \
-    echo 'CONFIG_PACKAGE_luci-theme-aurora=y' >> .config
+grep -qxF 'CONFIG_PACKAGE_luci-theme-argon=y' .config || \
+    echo 'CONFIG_PACKAGE_luci-theme-argon=y' >> .config
 
-grep -qxF 'CONFIG_PACKAGE_luci-app-aurora-config=y' .config || \
-    echo 'CONFIG_PACKAGE_luci-app-aurora-config=y' >> .config
+grep -qxF 'CONFIG_PACKAGE_luci-app-argon-config=y' .config || \
+    echo 'CONFIG_PACKAGE_luci-app-argon-config=y' >> .config
 
 
 echo "=============================================="

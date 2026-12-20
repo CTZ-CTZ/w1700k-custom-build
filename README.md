@@ -12,13 +12,14 @@
 
 ## 功能
 
-- Aurora LuCI 主题（首次启动默认启用）
+- Argon LuCI 主题（首次启动默认启用，来自 jjm2473/openwrt-third feed）
 - iStore 应用商店（linkease/istore，apk 模式）
 - LuCI 与内置 Airoha 应用（wifi7 / fancontrol / npu / flowsense）全中文界面
 - LuCI 状态页显示 CPU / 主板 / 10G PHY / WiFi 温度与风扇转速
 - iStoreOS diy 包：dkml 内核模块管理、OTA 刷机页面
 - 无线发射功率提升至 30dBm（`610-w1700k-cn-us-power-30` 补丁，请遵守当地法规）
 - dnsmasq 防护：构建期移除 LuCI 会写入的 `ALIAS` RR 类型，避免保存 DNS 页后 DHCP/DNS 全挂
+- 稳定性守护（源自 ymxs，见 BUG_REPORT.md）：开机强制 ondemand 调频（对冲上游 ubi2 分支 2c1f4c3c 起的 performance 默认）、dnsmasq 运行时 cache_rr 校验、pstore 崩溃转储取证、心跳监测；保留配置的升级后自动重新启用
 - 默认启用 BBR 与软件/硬件 NAT 加速
 - 首启默认：Asia/Hong_Kong 时区、192.168.8.1、SSID `W1700K` / 密码 `12345678`（保留配置的升级不覆盖）
 - 不含透明代理（未集成 OpenClash / nikki / mihomo）
@@ -38,15 +39,15 @@ GitHub Actions 手动触发，或每日 14:00（UTC+8）自动构建。
 
 ```
 user/default/           两个 profile 共用的定制层
-  settings 之外：feeds.conf（沿用上游官方源）、custom.sh（克隆包/打补丁/装翻译）
+  settings 之外：feeds.conf（官方源 + jjm2473/openwrt-third 提供 Argon 主题）、custom.sh（克隆包/打补丁/装翻译）
   patches/              7 个补丁（功率/编译修复/i18n/单 wiphy）
   po/zh_Hans/           中文翻译
-  files/                rootfs overlay（uci-defaults 首启脚本、温度页组件）
-user/ubi2/              profile：settings.ini（锁定上游 commit）+ config.diff（.config）
+  files/                rootfs overlay（uci-defaults 首启脚本、温度页组件、稳定性守护 init 脚本）
+user/ubi2/              profile：settings.ini（跟踪 ubi2 分支最新提交）+ config.diff（.config）
 .github/workflows/      每日构建流水线
 ```
 
 ## 许可与致谢
 
 GPL-2.0-only。感谢 OpenWrt、OpenW1700k、ymxs/w1700k-openwrt、w1700k/builds、
-istoreos、linkease、eamonxg 等上游项目。
+istoreos、linkease、jjm2473（openwrt-third / Argon 主题源）等上游项目。

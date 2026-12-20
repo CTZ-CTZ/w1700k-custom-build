@@ -10,4 +10,4 @@ license terms):
 - w1700k/builds — fastbuild framework, base images, distfeeds
 - istoreos/istoreos — dkml / luci-app-ota packages
 - linkease/istore — app store packages
-- eamonxg/luci-theme-aurora, eamonxg/luci-app-aurora-config — Aurora theme
+- jjm2473/openwrt-third (jerrykuku/luci-theme-argon, luci-app-argon-config) — Argon theme

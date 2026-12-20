@@ -140,11 +140,12 @@ jobs:
           # exit code (the full make output is already in the job log above).
           make defconfig || { echo "::error::make defconfig failed; see make output above"; exit 1; }
           echo "CONFIG_VERSION_NUMBER=${{ matrix.target }}" >> .config
-          # Verify the iStore app store survived defconfig (defconfig can drop a
-          # package whose Makefile was not indexed in time). Print the relevant
-          # selections, then hard-fail so a silent loss is impossible.
-          echo "--- iStore package selection after defconfig ---"
-          grep -E "(^CONFIG_|^# CONFIG_)(USE_APK|PACKAGE_luci-app-store|PACKAGE_taskd|PACKAGE_luci-lib-taskd|PACKAGE_luci-lib-xterm|PACKAGE_istoreos-files|PACKAGE_apk-openssl|PACKAGE_tar|PACKAGE_xz-utils)" .config || true
+          # Verify the iStore app store and the Argon theme survived defconfig
+          # (defconfig can drop a package whose Makefile was not indexed in
+          # time). Print the relevant selections, then hard-fail so a silent
+          # loss is impossible.
+          echo "--- iStore/Argon package selection after defconfig ---"
+          grep -E "(^CONFIG_|^# CONFIG_)(USE_APK|PACKAGE_luci-app-store|PACKAGE_taskd|PACKAGE_luci-lib-taskd|PACKAGE_luci-lib-xterm|PACKAGE_istoreos-files|PACKAGE_apk-openssl|PACKAGE_tar|PACKAGE_xz-utils|PACKAGE_luci-theme-argon|PACKAGE_luci-app-argon-config)" .config || true
           # Diagnostics before failing: show whether the symbol is even defined in
           # the generated package Kconfig, its full depends/select block, and the
           # values of the symbols those constraints reference (libc choice from
@@ -157,6 +158,10 @@ jobs:
           grep -E "(^CONFIG_|^# CONFIG_)(USE_MUSL|USE_GLIBC|LIBCURL_LDAP|PACKAGE_TAR_XZ|PACKAGE_xz-utils)" .config || true
           if ! grep -q "^CONFIG_PACKAGE_luci-app-store=y" .config; then
             echo "::error::luci-app-store not selected after defconfig (iStore integration broken)"
+            exit 1
+          fi
+          if ! grep -q "^CONFIG_PACKAGE_luci-theme-argon=y" .config; then
+            echo "::error::luci-theme-argon not selected after defconfig (Argon theme broken - check the openwrt-third feed in feeds.conf)"
             exit 1
           fi
           make download -j8 || exit 1
@@ -173,7 +178,9 @@ jobs:
           # seeding build and be silently skipped (no recompile, no ipk). Force-
           # clean every such package first so the freshly cloned/patched sources
           # are actually built and installed into the image.
-          for p in luci-app-store luci-lib-taskd luci-lib-xterm taskd dkml luci-app-ota luci-theme-aurora luci-app-aurora-config; do
+          # Feed-sourced theme packages are cleaned for the same reason: the seed
+          # cache may carry stamps from a different LuCI generation.
+          for p in luci-app-store luci-lib-taskd luci-lib-xterm taskd dkml luci-app-ota luci-theme-argon luci-app-argon-config; do
             echo "--- force-clean package/$p (vendored sources) ---"
             make package/$p/clean V=s || echo "::warning::force-clean failed for $p"
           done
@@ -253,7 +260,7 @@ jobs:
         - 固件分支：\`ubi2\`
         - 构建时间：$(TZ=Asia/Hong_Kong date '+%Y-%m-%d %H:%M:%S %Z')
         - 固件源码：https://github.com/OpenWRT-fanboy/OpenW1700k
-        - 集成 iStoreOS diy 包（dkml 内核模块管理、OTA 刷机页面）；默认主题 Aurora
+        - 集成 iStoreOS diy 包（dkml 内核模块管理、OTA 刷机页面）；默认主题 Argon
         - iStore 应用商店、LuCI 全中文界面、状态页温度/风扇显示
         - 本 Release 仅包含 \`sysupgrade.itb\` 升级镜像。
 

@@ -46,7 +46,7 @@ uci -q set dhcp.lan.ra='server'
 # ------------------------------------------------------------
 
 uci -q set luci.main.lang='zh-cn'
-uci -q set luci.main.mediaurlbase='/luci-static/aurora'
+uci -q set luci.main.mediaurlbase='/luci-static/argon'
 
 # Enable software and hardware flow offloading by default for the PPPoE router.
 uci -q set firewall.@defaults[0].flow_offloading='1'
