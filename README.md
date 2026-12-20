@@ -4,6 +4,12 @@
 
 > ⚠️ 仅适用于 Quantum Fiber / Gemtek W1700K，请勿刷入其他型号设备。
 
+## 运行效果
+
+![实机运行截图：Argon 主题状态页](docs/running.png)
+
+实机运行正常（r39593，2026-12-21 刷入）：Argon 主题、全中文界面、状态页温度/风扇监控、iStore 应用商店均工作正常。
+
 ## 源码
 
 - 固件基线：[OpenWRT-fanboy/OpenW1700k](https://github.com/OpenWRT-fanboy/OpenW1700k)，跟踪 `ubi2` 分支最新提交，每次构建拉取（见 `user/ubi2/settings.ini`）
@@ -26,7 +32,7 @@
 
 ## 构建
 
-GitHub Actions 手动触发，或每日 14:00（UTC+8）自动构建。
+GitHub Actions 手动触发，或每周一 14:00（UTC+8）自动构建。历史版本的 Release 与固件产物全部保留，不覆盖、不删除。
 产物：`openwrt-airoha-an7581-gemtek_w1700k-ubi-squashfs-sysupgrade.itb`，发布到 Releases。
 
 ## 刷写
@@ -44,7 +50,8 @@ user/default/           两个 profile 共用的定制层
   po/zh_Hans/           中文翻译
   files/                rootfs overlay（uci-defaults 首启脚本、温度页组件、稳定性守护 init 脚本）
 user/ubi2/              profile：settings.ini（跟踪 ubi2 分支最新提交）+ config.diff（.config）
-.github/workflows/      每日构建流水线
+.github/workflows/      构建流水线（每周一 14:00 自动）
+AI/                     面向 AI/新维护者的指南（部署过程、踩坑历史、修改速查）
 ```
 
 ## 许可与致谢

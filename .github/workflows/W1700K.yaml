@@ -3,9 +3,10 @@ name: W1700K OpenWrt Builds
 on:
   workflow_dispatch:
 
-  # GitHub Actions uses UTC; 14:00 Hong Kong time = 06:00 UTC, daily.
+  # GitHub Actions uses UTC; 14:00 Hong Kong time = 06:00 UTC.
+  # Weekly on Mondays since 2026-12-21 (was daily before).
   schedule:
-    - cron: '0 6 * * *'
+    - cron: '0 6 * * 1'
 permissions:
   actions: write
   contents: write
@@ -286,15 +287,10 @@ jobs:
     - name: Create release
       run: |
         VERSION="$(cat firmware/version.txt)"
-        # Release list orders by tag name (desc); the standard tag sorts above
-        # the OC tag, so ordering is guaranteed without any cross-job waiting.
         gh release create "$VERSION" firmware/*sysupgrade.itb --title "$VERSION" --notes-file firmware/release-notes.md
-        # Remove older releases for this target, but never the one just created.
-        if [ "${{ matrix.target }}" = "ubi2-oc" ]; then
-          gh release list --json tagName --jq '.[].tagName' | grep -E "^(W1700K-OpenWrt-OC_|W1700K-ubi2-oc_)" | grep -vxF "$VERSION" | xargs -r -n1 gh release delete --cleanup-tag -y ||:
-        else
-          gh release list --json tagName --jq '.[].tagName' | grep -E "^(W1700K-OpenWrt_|W1700K-ubi2_)" | grep -vxF "$VERSION" | xargs -r -n1 gh release delete --cleanup-tag -y ||:
-        fi
+        # Policy (2026-12-21): keep every release. Tags carry a per-build
+        # timestamp + version code, so artifacts never collide or get
+        # overwritten; old firmware stays downloadable.
 
     - name: Delete old caches
       if: success()
