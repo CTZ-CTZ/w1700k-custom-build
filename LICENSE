@@ -1,0 +1,13 @@
+SPDX-License-Identifier: GPL-2.0-only
+
+This project is a build-customization overlay for OpenWrt-based W1700K firmware.
+It derives from and credits the following upstream projects (each under its own
+license terms):
+
+- OpenWrt (GPL-2.0-only) — https://github.com/openwrt/openwrt
+- OpenWRT-fanboy/OpenW1700k — W1700K device support baseline
+- ymxs/w1700k-openwrt — build workflow, patches, translations, custom.sh
+- w1700k/builds — fastbuild framework, base images, distfeeds
+- istoreos/istoreos — dkml / luci-app-ota packages
+- linkease/istore — app store packages
+- eamonxg/luci-theme-aurora, eamonxg/luci-app-aurora-config — Aurora theme
